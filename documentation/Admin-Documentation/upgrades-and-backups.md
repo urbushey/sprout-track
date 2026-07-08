@@ -14,7 +14,7 @@ Since v0.94.24+, Docker volumes persist your database and environment configurat
 # Stop the current container
 docker-compose down
 
-# Pull the latest image
+# Pull the latest image (use :postgres for PostgreSQL deployments)
 docker pull sprouttrack/sprout-track:latest
 
 # Start with the updated image

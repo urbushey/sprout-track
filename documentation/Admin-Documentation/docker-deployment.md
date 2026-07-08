@@ -37,7 +37,9 @@ CREATE DATABASE sprout_track;
 CREATE DATABASE sprout_track_logs;
 ```
 
-Run the latest image with your PostgreSQL connection details:
+> **Important:** Use the `postgres` image tag for PostgreSQL deployments. The default `latest` tag is built for SQLite and will not work correctly with PostgreSQL.
+
+Run the PostgreSQL image with your connection details:
 
 ```bash
 docker run -d \
@@ -49,7 +51,7 @@ docker run -d \
   -e LOG_DATABASE_URL="postgresql://user:password@your-host:5432/sprout_track_logs" \
   -v sprout-track-env:/app/env \
   -v sprout-track-files:/app/Files \
-  sprouttrack/sprout-track:latest
+  sprouttrack/sprout-track:postgres
 ```
 
 Or with docker-compose, set `DATABASE_URL` and `LOG_DATABASE_URL` in your environment (or a `.env` file) and use the PostgreSQL compose file:
@@ -113,7 +115,16 @@ Sprout Track supports two database backends:
 | **SQLite** | Yes | Simple, zero-config, single-file database. Great for most users. |
 | **PostgreSQL** | No | External database server. Better for high availability or existing infrastructure. |
 
-The database provider is selected via the `DATABASE_PROVIDER` environment variable (`sqlite` or `postgresql`). SQLite is the default -- no configuration needed.
+The database provider is determined by the Docker image tag you pull:
+
+| Image Tag | Provider | Example |
+|-----------|----------|---------|
+| `sprouttrack/sprout-track:latest` | SQLite | Default, no database setup needed |
+| `sprouttrack/sprout-track:postgres` | PostgreSQL | Requires external PostgreSQL 14+ server |
+
+Versioned tags are also available: `1.3.4` (SQLite) and `1.3.4-postgres` (PostgreSQL).
+
+You must also set the `DATABASE_PROVIDER` environment variable to `postgresql` when using the PostgreSQL image.
 
 ### Choosing a Provider
 
@@ -175,6 +186,8 @@ This means upgrades are handled automatically -- just pull the new image and res
 
 Your data is stored in Docker volumes, so upgrading is just replacing the container with a newer image. Nothing is lost.
 
+**SQLite:**
+
 ```bash
 docker stop sprout-track
 docker rm sprout-track
@@ -187,6 +200,15 @@ docker run -d \
   -v sprout-track-env:/app/env \
   -v sprout-track-files:/app/Files \
   sprouttrack/sprout-track:latest
+```
+
+**PostgreSQL:**
+
+```bash
+docker stop sprout-track
+docker rm sprout-track
+docker pull sprouttrack/sprout-track:postgres
+# Re-run with your existing PostgreSQL environment variables
 ```
 
 Or with docker-compose:

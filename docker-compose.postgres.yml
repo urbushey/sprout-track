@@ -1,5 +1,8 @@
 # Sprout Track - PostgreSQL Deployment
 #
+# This compose file uses the pre-built PostgreSQL image (sprouttrack/sprout-track:postgres).
+# The default :latest tag is built for SQLite and will not work correctly with PostgreSQL.
+#
 # Requires an existing PostgreSQL 14+ server with databases created:
 #   CREATE DATABASE sprout_track;
 #   CREATE DATABASE sprout_track_logs;
@@ -16,7 +19,7 @@
 
 services:
   app:
-    image: sprouttrack/sprout-track:latest
+    image: sprouttrack/sprout-track:postgres
     build:
       context: .
       dockerfile: Dockerfile

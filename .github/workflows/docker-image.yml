@@ -52,10 +52,10 @@ jobs:
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # ---------------------------------------------------
-      # 5. Extract version metadata from the release tag
+      # 5. Extract version metadata for SQLite image (default)
       # ---------------------------------------------------
-      - name: Extract metadata (tags, labels)
-        id: meta
+      - name: Extract metadata for SQLite image
+        id: meta-sqlite
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE_NAME }}
@@ -69,17 +69,49 @@ jobs:
             type=raw,value=latest
 
       # ---------------------------------------------------
-      # 6. Build and push multi-platform image
+      # 6. Build and push SQLite image (default)
       # ---------------------------------------------------
-      - name: Build and push Docker image
+      - name: Build and push SQLite image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
+          tags: ${{ steps.meta-sqlite.outputs.tags }}
+          labels: ${{ steps.meta-sqlite.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: ENABLE_NOTIFICATIONS=true
+
+      # ---------------------------------------------------
+      # 7. Extract version metadata for PostgreSQL image
+      # ---------------------------------------------------
+      - name: Extract metadata for PostgreSQL image
+        id: meta-postgres
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}-postgres,enable=${{ github.event_name == 'release' }}
+            type=semver,pattern={{major}}.{{minor}}-postgres,enable=${{ github.event_name == 'release' }}
+            type=raw,value=${{ inputs.version }}-postgres,enable=${{ github.event_name == 'workflow_dispatch' && inputs.version != '' }}
+            type=raw,value=postgres
+
+      # ---------------------------------------------------
+      # 8. Build and push PostgreSQL image
+      # ---------------------------------------------------
+      - name: Build and push PostgreSQL image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta-postgres.outputs.tags }}
+          labels: ${{ steps.meta-postgres.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            ENABLE_NOTIFICATIONS=true
+            DATABASE_PROVIDER=postgresql

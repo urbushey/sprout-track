@@ -130,6 +130,8 @@ docker run -d \
 
 Requires an existing PostgreSQL 14+ server. Create the `sprout_track` and `sprout_track_logs` databases, then run:
 
+> **Important:** Use the `postgres` image tag for PostgreSQL deployments. The default `latest` tag is built for SQLite and will not work correctly with PostgreSQL.
+
 ```bash
 docker run -d \
   --name sprout-track \
@@ -140,7 +142,7 @@ docker run -d \
   -e LOG_DATABASE_URL="postgresql://user:password@your-host:5432/sprout_track_logs" \
   -v sprout-track-env:/app/env \
   -v sprout-track-files:/app/Files \
-  sprouttrack/sprout-track:latest
+  sprouttrack/sprout-track:postgres
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
